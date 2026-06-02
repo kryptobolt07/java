@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f7f9fb; color: #333; }
+        h1 { color: #2c3e50; }
+        form { margin-bottom: 20px; display: flex; gap: 10px; }
+        input, select, button { padding: 8px 12px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #3498db; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #2980b9; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .pagination { margin-top: 20px; display: flex; gap: 8px; align-items: center; }
+        .page-link { display: inline-block; padding: 6px 12px; border: 1px solid #3498db; color: #3498db; text-decoration: none; border-radius: 4px; }
+        .page-link.active { background-color: #3498db; color: white; }
+    </style>
+</head>
+<body>
+
+    <h1>Product Catalog Dashboard</h1>
+
+    <!-- Search & Filter Form -->
+    <form th:action="@{/}" method="get">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search products...">
+        
+        <select name="category">
+            <option value="">All Categories</option>
+            <option value="Electronics" th:selected="${category == 'Electronics'}">Electronics</option>
+            <option value="Apparel" th:selected="${category == 'Apparel'}">Apparel</option>
+            <option value="Books" th:selected="${category == 'Books'}">Books</option>
+            <option value="Furniture" th:selected="${category == 'Furniture'}">Furniture</option>
+        </select>
+        
+        <button type="submit">Apply</button>
+        <button type="button" onclick="window.location.href='/'">Reset</button>
+    </form>
+
+    <!-- Products Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price ($)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="prod : ${products}">
+                <td th:text="${prod.id}">1</td>
+                <td th:text="${prod.name}">Product Name</td>
+                <td th:text="${prod.category}">Category</td>
+                <td th:text="${#numbers.formatDecimal(prod.price, 1, 2)}">0.00</td>
+            </tr>
+            <tr th:if="${products.empty}">
+                <td colspan="4" style="text-align: center;">No products found.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Pagination Controls -->
+    <div class="pagination" th:if="${totalPages > 0}">
+        <span>Page:</span>
+        <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+           th:href="@{/(keyword=${keyword}, category=${category}, page=${i})}"
+           th:text="${i + 1}"
+           th:classappend="${i == currentPage} ? 'active' : ''"
+           class="page-link">1</a>
+    </div>
+
+</body>
+</html>
