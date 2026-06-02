@@ -1,6 +1,6 @@
-# Step-by-Step Guide: Writing the Practicals From Scratch in IntelliJ
+# Step-by-Step Guide: Writing the Practicals From Scratch in IntelliJ (Spring Initializr Native)
 
-If you are required to write the code yourself and create the projects from scratch, this guide walks you through setting up a blank project, importing dependencies, and writing the code step-by-step in **IntelliJ IDEA**.
+If you are required to write the code yourself and create the projects from scratch, this guide walks you through setting up a blank project, importing dependencies via Spring Initializr, and writing the code step-by-step in **IntelliJ IDEA**.
 
 ---
 
@@ -153,108 +153,125 @@ public class Application {
 
 ---
 
-## 🌐 Projects 2, 3, & 4: Spring Boot Applications from Scratch
+## 🌐 Projects 2, 3, & 4: Creating Spring Boot Apps using Spring Initializr
 
-Spring Boot projects are best bootstrapped using the official **Spring Initializr** (which is integrated directly inside IntelliJ IDEA Ultimate, or accessible via web browser for IntelliJ Community users).
+Spring Initializr (`start.spring.io`) is the official web-based tool provided by the Spring team to bootstrap Spring Boot projects. It generates a pre-configured directory structure and a ready-to-run Maven `pom.xml` based on the checkboxes you select.
 
-### Step 1: Initialize the Project
-1. **Using IntelliJ Ultimate:**
-   - **File > New > Project...**
-   - Choose **Spring Initializr** on the left menu.
-2. **Using IntelliJ Community / Web Browser:**
-   - Open [start.spring.io](https://start.spring.io/).
-3. Configure settings:
-   - **Project:** Maven
-   - **Language:** Java
-   - **Spring Boot version:** Choose a stable 3.x version.
-   - **Packaging:** Jar
-   - **Java Version:** 17 or 21
-4. **Select Dependencies:**
-   * **For Practical 2 & 3 (REST API):**
-     * **Spring Web** (for building REST endpoints and Tomcat server).
-     * **Spring Data JPA** (for database persistence mapping).
-     * **H2 Database** (for in-memory database storage).
-   * **For Practical 4 (MVC Dashboard):**
-     * Add **Thymeleaf** (in addition to Spring Web, Spring Data JPA, and H2).
-5. Click **Generate** (on the web, this downloads a zip file which you extract and open in IntelliJ; in IntelliJ Ultimate, it generates the project automatically).
+### Step 1: Bootstrap the Projects with Spring Initializr
+
+For both the **REST API** (Employee Management) and the **MVC Web App** (Product Dashboard), follow these exact instructions:
+
+1. Open your web browser and go to: **[start.spring.io](https://start.spring.io/)**
+2. Set the Project settings on the left panel:
+   * **Project:** Choose **Maven** *(Highly recommended for Java developers, it handles downloads automatically)*.
+   * **Language:** **Java**
+   * **Spring Boot:** Choose the latest stable version (e.g. `3.x.x`). Avoid versions with `(SNAPSHOT)` or `(RC)`.
+   * **Project Metadata:**
+     * **Group:** `com.example`
+     * **Artifact:** `employee-api` (for Practical 3) or `product-dashboard` (for Practical 4)
+     * **Name:** `employee-api` or `product-dashboard`
+     * **Package name:** `com.example.employeeapi` or `com.example.productdashboard`
+     * **Packaging:** **Jar**
+     * **Java:** Choose **17** or **21** (matches your installed JDK).
+3. **Select Dependencies** on the right panel (Click **ADD DEPENDENCIES...**):
+   * **For Practical 2 & 3 (Employee REST API):**
+     * `Spring Web` (includes embedded Tomcat server, routing, and JSON converters).
+     * `Spring Data JPA` (handles database schema creation and SQL transactions automatically).
+     * `H2 Database` (provides the fast, in-memory SQL database engine).
+     * `Lombok` *(Optional but recommended)* (automatically generates getters, setters, and constructors to save typing).
+   * **For Practical 4 (Product Dashboard):**
+     * Add `Thymeleaf` (the template view engine used to build responsive HTML pages).
+     * Add `Spring Web`, `Spring Data JPA`, `H2 Database`, and `Lombok`.
+4. Click the **GENERATE** button at the bottom of the page.
+5. This downloads a `.zip` file (e.g. `employee-api.zip`). Extract this zip file.
+6. Open IntelliJ, go to **File > Open**, select the extracted folder, and let Maven import the project.
 
 ---
 
-### Step 2: Write Entity Classes (Model Creation)
-Create a `model` package and write Java classes mapped to database tables using JPA annotations:
+### Step 2: Define your Entities (JPA Model Mapping)
+Create a new package called `model` and write classes that will automatically translate into database tables:
 
 ```java
-package com.example.demo.model;
+package com.example.employeeapi.model;
 
 import jakarta.persistence.*;
 
-@Entity // Marks this class as a database entity table
-@Table(name = "employees")
+@Entity // Registers this class as a database table
+@Table(name = "employees") // Specifies custom database table name
 public class Employee {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-increment PK
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-increment primary key
     private Long id;
 
-    private String name;
+    private String firstName;
+    private String lastName;
     private String email;
+    private String department;
 
-    // You MUST provide a no-argument constructor for JPA/Hibernate
+    // Required: Default No-Argument Constructor (Used by JPA internally)
     public Employee() {}
 
-    // Constructor to quickly initialize
-    public Employee(String name, String email) {
-        this.name = name;
+    // Constructor for manual object creation
+    public Employee(String firstName, String lastName, String email, String department) {
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.email = email;
+        this.department = department;
     }
 
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public String getLastName() { return lastName; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
 }
 ```
 
 ---
 
-### Step 3: Create Repository Interfaces (Data Access)
-Spring Data JPA automatically creates database queries for you. You only need to define a simple interface:
+### Step 3: Create Repository Interfaces (Data Access Layer)
+Define standard operations without writing raw SQL database queries. Spring Data JPA generates these queries behind the scenes:
 
-1. Create a `repository` package.
+1. Create a package called `repository`.
 2. Create a Java Interface named `EmployeeRepository`:
 ```java
-package com.example.demo.repository;
+package com.example.employeeapi.repository;
 
-import com.example.demo.model.Employee;
+import com.example.employeeapi.model.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
-    // This interface automatically inherits CRUD methods like save(), findAll(), findById(), and deleteById()!
+    // Standard CRUD (save, delete, findById, findAll) are inherited instantly!
 }
 ```
 
 ---
 
 ### Step 4: Create Controllers
-Depending on whether you are writing a **REST API** (JSON outputs) or a **Web View Application** (HTML rendering):
 
-#### Option A: Write a REST Controller (Practical 3)
+#### Option A: Write a REST Controller (Practical 3 - RESTful API)
+Create a `controller` package and add an API controller class returning JSON data:
 ```java
-package com.example.demo.controller;
+package com.example.employeeapi.controller;
 
-import com.example.demo.model.Employee;
-import com.example.demo.repository.EmployeeRepository;
+import com.example.employeeapi.model.Employee;
+import com.example.employeeapi.repository.EmployeeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
-@RestController // Tells Spring to return objects directly as JSON response bodies
-@RequestMapping("/api/employees")
+@RestController // Tells Spring to convert returned objects to JSON responses
+@RequestMapping("/api/employees") // Base URL endpoint path
 public class EmployeeController {
 
     @Autowired
@@ -269,63 +286,69 @@ public class EmployeeController {
     public Employee create(@RequestBody Employee employee) {
         return repository.save(employee);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        repository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
 }
 ```
 
-#### Option B: Write an MVC View Controller (Practical 4)
+#### Option B: Write an MVC View Controller (Practical 4 - Web Dashboard)
+In your `product-dashboard` project, you want to return actual HTML pages. Use `@Controller` instead of `@RestController`:
 ```java
-package com.example.demo.controller;
+package com.example.productdashboard.controller;
 
-import com.example.demo.repository.EmployeeRepository;
+import com.example.productdashboard.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-@Controller // Tells Spring to render HTML views instead of JSON
-public class WebController {
+@Controller // Tells Spring to resolve return values as HTML templates
+public class ProductController {
 
     @Autowired
-    private EmployeeRepository repository;
+    private ProductRepository repository;
 
-    @GetMapping("/employees")
-    public String viewEmployeesPage(Model model) {
-        // Send data list to the HTML template
-        model.addAttribute("employeeList", repository.findAll());
-        return "employees"; // Looks for "employees.html" in src/main/resources/templates/
+    @GetMapping("/products")
+    public String listProducts(Model model) {
+        // Model allows you to push attributes into the HTML document
+        model.addAttribute("products", repository.findAll());
+        return "products"; // Refers to products.html under src/main/resources/templates/
     }
 }
 ```
 
 ---
 
-### Step 5: Write the HTML Template (Thymeleaf - Practical 4)
-If you chose MVC (Option B above), create the web UI:
+### Step 5: Create a View File (Thymeleaf UI)
+If using Option B (Practical 4), map data to HTML templates:
 1. Navigate to `src/main/resources/templates`.
-2. Create an HTML file named `employees.html`.
-3. Use Thymeleaf attributes (`th:each`, `th:text`) to dynamically render the data sent by the Controller:
+2. Create an HTML file named `products.html`.
+3. Use Thymeleaf tags (`th:each`, `th:text`) to dynamically bind backend objects to your page:
 ```html
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Employee Management Dashboard</title>
+    <meta charset="UTF-8">
+    <title>Product Catalog</title>
 </head>
 <body>
-    <h1>Employee List</h1>
+    <h1>Product Inventory Catalog</h1>
     <table border="1">
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
+                <th>Product Name</th>
+                <th>Price ($)</th>
             </tr>
         </thead>
         <tbody>
-            <!-- th:each loops through the list we passed in the controller -->
-            <tr th:each="emp : ${employeeList}">
-                <td th:text="${emp.id}">ID</td>
-                <td th:text="${emp.name}">Name</td>
-                <td th:text="${emp.email}">Email</td>
+            <!-- Loops through list and prints detail fields -->
+            <tr th:each="prod : ${products}">
+                <td th:text="${prod.name}">Placeholder Name</td>
+                <td th:text="${prod.price}">0.00</td>
             </tr>
         </tbody>
     </table>
